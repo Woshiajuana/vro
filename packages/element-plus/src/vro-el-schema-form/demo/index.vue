@@ -6,7 +6,11 @@
         :schema="schema"
         :form-props="{ labelWidth: '120px', labelPosition: 'top' }"
         :col-props="{ span: 12 }"
-      />
+      >
+        <template #slot-input="{ item }">
+          <input type="text" v-model="item.value" />
+        </template>
+      </vro-el-schema-form>
       <el-space>
         <el-button type="primary" :loading="loading" @click="trigger">提交</el-button>
         <el-button @click="handleExtract">获取值</el-button>
@@ -20,42 +24,23 @@
   import { ElMessage } from 'element-plus'
   import { ref } from 'vue'
 
-  import { useVroElTable } from '../../vro-el-table'
-  import { useVroElSchemaForm, type VroElSchemaFormInstance } from '..'
+  import { useVroElSchemaForm } from '..'
 
   const values = ref<Record<string, any>>({})
-  const schemaFormRef = ref<VroElSchemaFormInstance>()
 
-  const { schema: schema1 } = useVroElTable<Record<string, any>>(
-    {
-      elInput: {
-        label: 'ElInput',
-        value: '',
-        is: 'ElInput',
-        rules: [{ required: true }],
-      },
-      elSelect: {
-        label: 'ElSelect',
-        value: '',
-        is: 'ElSelect',
-        options: [
-          { label: '选项一', value: '1' },
-          { label: '选项二', value: '2' },
-        ],
-      },
-    },
-    async () => [[], 0],
-  )
-
-  schema1.elSelect.props = {}
-
-  const { schema, loading, trigger } = useVroElSchemaForm(
+  const { schema, loading, trigger, schemaFormRef } = useVroElSchemaForm(
     {
       elInput: {
         label: 'ElInput',
         value: '',
         is: 'ElInput',
         props: { maxlength: 50, showWordLimit: false },
+        rules: [{ required: true }],
+      },
+      slotInput: {
+        label: 'slotInput',
+        value: '',
+        is: 'slot-input',
         rules: [{ required: true }],
       },
       elSelect: {
@@ -206,9 +191,6 @@
       data.elCascader = 1
       values.value = data
       ElMessage.success('提交成功')
-    },
-    {
-      instanceRef: schemaFormRef,
     },
   )
 

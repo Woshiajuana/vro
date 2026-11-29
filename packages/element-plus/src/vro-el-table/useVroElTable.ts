@@ -60,7 +60,6 @@ export interface UseVroElTableReturn<
   schema: UseVroElTableSchemaResult<R>
   trigger: (params?: UseVroElTableAsyncTaskParams) => Promise<void>
   data: Ref<Row[]>
-  
   loading: Ref<boolean>
   pagination: UseVroElTablePagination
 }

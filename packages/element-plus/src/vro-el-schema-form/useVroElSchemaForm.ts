@@ -1,7 +1,7 @@
 import banana from '@ajuanjs/banana'
-import { isFunction } from '@daysnap/utils'
+import { isFunction, isString } from '@daysnap/utils'
 import { useAsyncTask, type UseAsyncTaskOptions } from '@vrojs/use'
-import { onBeforeMount, reactive, type Ref, ref } from 'vue'
+import { onBeforeMount, reactive, type Ref, useTemplateRef } from 'vue'
 
 import type { VroElSchemaFormInstance } from '.'
 import type { VroElSchemaFormSchema, VroElSchemaFormSchemaFieldBase } from './types'
@@ -9,7 +9,7 @@ import type { VroElSchemaFormSchema, VroElSchemaFormSchemaFieldBase } from './ty
 export interface UseVroElSchemaFormOptions
   extends Omit<UseAsyncTaskOptions<any>, 'initialValue' | 'initialParams'> {
   source?: Record<string, any>
-  instanceRef?: Ref<VroElSchemaFormInstance | undefined>
+  instanceRef?: Ref<VroElSchemaFormInstance | undefined> | string
 }
 
 export type UseVroElSchemaFormSchema<TSchema extends VroElSchemaFormSchema> = {
@@ -24,12 +24,14 @@ export function useVroElSchemaForm<
   task?: (data: D) => Promise<void>,
   options: UseVroElSchemaFormOptions = {},
 ) {
-  const { instanceRef, source, ...rest } = options
+  const { instanceRef = 'schemaFormRef', source, ...rest } = options
   const schema = reactive<UseVroElSchemaFormSchema<T>>(
     (isFunction(rawSchema) ? rawSchema() : rawSchema) as any,
   )
 
-  const schemaFormRef = instanceRef ?? ref<VroElSchemaFormInstance>()
+  const schemaFormRef = isString(instanceRef)
+    ? useTemplateRef<VroElSchemaFormInstance>(instanceRef)
+    : instanceRef
 
   const { loading, trigger, error, data } = useAsyncTask(async () => {
     if (!schemaFormRef.value) {

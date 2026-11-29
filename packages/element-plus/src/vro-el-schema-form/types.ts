@@ -49,11 +49,14 @@ export interface VroElSchemaFormFieldPropsMap {
 export type VroElSchemaFormFieldType = keyof VroElSchemaFormFieldPropsMap
 export type VroElSchemaFormRawComponent = Raw<object>
 
+// 约定使用 Slot- 开头的字符串表示插槽
+export type VroElSchemaFormSlotString = `slot-${string}`
+
 export interface VroElSchemaFormSchemaFieldBase<TProps = Record<string, any>> {
   /**
    * 字段渲染组件，支持内置注册名、外部注册名或组件对象。
    */
-  is?: VroElSchemaFormFieldType | VroElSchemaFormRawComponent
+  is?: VroElSchemaFormFieldType | VroElSchemaFormRawComponent | VroElSchemaFormSlotString
 
   /**
    * 表单项标签文本。
@@ -165,7 +168,7 @@ export type VroElSchemaFormMappedSchemaField = {
 }[VroElSchemaFormFieldType]
 
 export type VroElSchemaFormCustomSchemaField = VroElSchemaFormSchemaFieldBase & {
-  is?: VroElSchemaFormRawComponent
+  is?: VroElSchemaFormRawComponent | VroElSchemaFormSlotString
 }
 
 export type VroElSchemaFormSchemaField =

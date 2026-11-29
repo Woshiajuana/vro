@@ -20,7 +20,18 @@
           >
             <slot :name="source" v-bind="slotProps ?? {}" :item="item" />
           </template>
+
+          <!-- 拦截以 slot- 开头的字符串 -->
+          <slot
+            v-if="isString(item.is) && item.is.startsWith('slot-')"
+            :name="item.is"
+            :item="item"
+            :onChange="(val: any) => handleChange(key, val)"
+            :onInput="(val: any) => handleInput(key, val)"
+          ></slot>
+
           <component
+            v-else
             v-model="item.value"
             v-bind="mapping?.[key]?.props"
             :is="mapping?.[key]?.is"
