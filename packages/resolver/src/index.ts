@@ -57,7 +57,7 @@ function getAPIMap() {
       VroElSchemaFormDialog: [
         'showVroElSchemaFormDialog',
         'useVroElSchemaFormDialog',
-        'createVroElSchemaFormDialog‌',
+        'createVroElSchemaFormDialog',
       ],
       VroElSchemaFormDrawer: ['showVroElSchemaFormDrawer', 'useVroElSchemaFormDrawer'],
       VroElSchemaDescs: ['createVroElSchemaDescsDialog'],
