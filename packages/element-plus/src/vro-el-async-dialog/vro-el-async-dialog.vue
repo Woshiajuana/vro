@@ -28,9 +28,10 @@
 
 <script setup lang="ts">
   import { useAsyncTask } from '@vrojs/use'
-  import type { ElDialog } from 'element-plus'
+  import { ElDialog } from 'element-plus'
   import { computed, ref } from 'vue'
 
+  import { VroElSkeleton } from '../vro-el-skeleton'
   import { type VroElAsyncDialogProps } from './types'
 
   defineOptions({ name: 'VroElAsyncDialog' })
