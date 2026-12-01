@@ -1,52 +1,72 @@
 import banana from '@ajuanjs/banana'
-import { getCurrentInstance, type Ref, ref } from 'vue'
+import { ref } from 'vue'
 
-import type { VroElSchemaFormSchema, VroElSchemaFormSchemaField } from '../vro-el-schema-form'
-import { showVroElSchemaFormDialog } from './function-call'
+import type {
+  VroElSchemaFormNormalizedSchema,
+  VroElSchemaFormSchema,
+} from '../vro-el-schema-form/types'
+import type { VroElSchemaFormDialogProps } from './types'
 
-export interface UseVroElSchemaFormDialogOptions<S extends VroElSchemaFormSchema> {
-  instanceRef?: Ref<any>
-  onGenerate?: (schema: S, ...args: any[]) => void
-  onSuccess?: (schema: S, ...args: any[]) => void
-}
-
-export interface UseVroElSchemaFormDialogInstance {
-  show: typeof showVroElSchemaFormDialog
+export interface UseVroElSchemaFormDialogOptions {
+  trigger?: () => void
 }
 
 export function useVroElSchemaFormDialog<
-  T extends VroElSchemaFormSchema,
-  S extends VroElSchemaFormSchema = { [P in keyof T]: VroElSchemaFormSchemaField },
+  R extends Record<string, any>,
+  T extends VroElSchemaFormSchema = VroElSchemaFormSchema,
 >(
-  generator: () => T | Promise<T>,
-  task: (schema: S, instance: UseVroElSchemaFormDialogInstance, ...args: any[]) => Promise<any>,
-  options: UseVroElSchemaFormDialogOptions<S> = {},
+  createSchema: (item?: R) => T | Promise<T>,
+  request: (params: any, item?: R) => Promise<any>,
+  options: UseVroElSchemaFormDialogOptions = {},
 ) {
-  const { onGenerate, onSuccess, instanceRef } = options
+  const schema = ref<VroElSchemaFormNormalizedSchema<T>>()
+  const { trigger: onSuccess } = options
 
-  const schema = ref<S>()
-
-  const instance = getCurrentInstance()
-
-  const trigger = async (...args: any[]) => {
-    schema.value = (await generator()) as unknown as S
-    if (args[0]) {
-      await banana.assign(args[0], schema.value as any)
+  const trigger = async (item?: R, customProps?: Partial<VroElSchemaFormDialogProps>) => {
+    const rowScheam = await createSchema(item)
+    if (item) {
+      await banana.assign(item, rowScheam as any)
     }
+    schema.value = rowScheam
 
-    onGenerate?.(schema.value as any, ...args)
+    await showVroElSchemaFormDialog({
+      ...customProps,
+      schema: schema.value,
+      request: (params) => request(params, item),
+    })
 
-    await task(
-      schema.value,
-      instanceRef?.value ?? {
-        show: (props, appContext) =>
-          showVroElSchemaFormDialog(props, appContext ?? instance?.appContext),
-      },
-      ...args,
-    )
-
-    onSuccess?.(schema.value as any, ...args)
+    onSuccess?.()
   }
 
-  return [schema, trigger] as const
+  return { schema, trigger }
+}
+
+export function createVroElSchemaFormDialog‌<R extends Record<string, any>>() {
+  return function <T extends VroElSchemaFormSchema = VroElSchemaFormSchema>(
+    createSchema: (item?: R) => T | Promise<T>,
+    request: (params: any, item?: R) => Promise<any>,
+    options: UseVroElSchemaFormDialogOptions = {},
+  ) {
+    const schema = ref<VroElSchemaFormNormalizedSchema<T>>()
+    const { trigger: onSuccess } = options
+
+    const trigger = async (item?: R, customProps?: Partial<VroElSchemaFormDialogProps>) => {
+      const rowSchema = await createSchema(item)
+
+      if (item) {
+        await banana.assign(item, rowSchema as any)
+      }
+      schema.value = rowSchema
+
+      await showVroElSchemaFormDialog({
+        ...customProps,
+        schema: schema.value,
+        request: (params) => request(params, item),
+      })
+
+      onSuccess?.()
+    }
+
+    return { schema, trigger }
+  }
 }

@@ -17,15 +17,8 @@
 
   const result = ref<Record<string, any>>({})
 
-  const [, openHookDialog] = useVroElSchemaFormDialog(createSchema, async (schema, instance) => {
-    const data = await instance.show<Record<string, any>>({
-      title: '编辑用户',
-      schema,
-      request: handleRequest,
-    })
-
-    result.value = data
-    ElMessage.success('提交成功')
+  const { trigger: openHookDialog } = useVroElSchemaFormDialog(createSchema, async () => {
+    // 做某事
   })
 
   const openFunctionDialog = async () => {

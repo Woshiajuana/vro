@@ -63,6 +63,21 @@ const data = await showVroElSchemaFormDialog({
 })
 ```
 
+### 全局默认配置
+
+```ts
+import { setVroElSchemaFormDialogOptions } from '@vrojs/element-plus'
+
+setVroElSchemaFormDialogOptions({
+  formProps: { labelWidth: '120px' },
+  confirmButtonProps: { type: 'primary' },
+  cancelButtonText: '关闭',
+  confirmButtonText: '保存',
+})
+```
+
+配置对组件写法和函数调用都生效，优先级低于每次调用显式传入的属性。对象类属性按浅合并处理；`schema` 和 `request` 不支持全局配置。组件自身已有默认值的属性（如 `formProps.labelPosition`、`showCancelButton`）仍以组件默认值为准，需要覆盖时请在调用处显式传入。
+
 ### 自定义底部按钮文本
 
 ```html

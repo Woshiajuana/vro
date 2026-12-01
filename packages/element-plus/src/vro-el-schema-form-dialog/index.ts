@@ -6,6 +6,7 @@ export * from './function-call'
 export * from './injection'
 export * from './types'
 export * from './useVroElSchemaFormDialog'
+export * from './utils'
 
 export const VroElSchemaFormDialog = withInstall<typeof Component>(Component, (app) => {
   app.component((Component as any).name, Component)

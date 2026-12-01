@@ -69,6 +69,7 @@
     vroElSchemaFormDialogProps,
     type VroElSchemaFormDialogSlots,
   } from './types'
+  import { getVroElSchemaFormDialogOptions } from './utils'
 
   defineOptions({ name: 'VroElSchemaFormDialog' })
 
@@ -81,7 +82,7 @@
     return Object.keys(slots).filter((name) => name !== 'default')
   })
   const computedProps = computed<VroElSchemaFormDialogProps>(() => {
-    return Object.assign({}, props, dynamicProps.value)
+    return Object.assign({}, props, getVroElSchemaFormDialogOptions(), dynamicProps.value)
   })
   const schemaFormProps = computed(() => {
     return pick(computedProps.value, typedKeys(vroElSchemaFormProps))
