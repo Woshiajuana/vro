@@ -12,8 +12,8 @@ export function showVroElSchemaFormDrawer<T = any>(
   return showComponent(
     VroElWithConfig,
     {
-      ...props,
       is: markRaw(VroElSchemaFormDrawer),
+      props,
     },
     {
       appContext,

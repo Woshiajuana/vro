@@ -12,8 +12,8 @@ export function showVroElSchemaFormDialog<T = any>(
   return showComponent(
     VroElWithConfig,
     {
-      ...props,
       is: markRaw(VroElSchemaFormDialog),
+      props,
     },
     {
       appContext,

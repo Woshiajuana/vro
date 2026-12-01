@@ -1,5 +1,5 @@
 <template>
-  <ElDialog
+  <el-dialog
     class="vro-el-async-dialog"
     v-model="visible"
     :title="dynamicProps?.title"
@@ -15,7 +15,7 @@
       <slot :data="data" :hide="hide"></slot>
     </template>
 
-    <VroElSkeleton
+    <vro-el-skeleton
       v-else
       :loading="loading"
       :error="error"
@@ -23,7 +23,7 @@
       v-bind="dynamicProps?.skeletonProps"
       @refresh="trigger"
     />
-  </ElDialog>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">

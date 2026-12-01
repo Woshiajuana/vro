@@ -2,6 +2,7 @@ import { withInstall } from '@vrojs/base'
 
 import Component from './vro-el-async-dialog.vue'
 
+export * from './function-call'
 export * from './types'
 
 export const VroElAsyncDialog = withInstall<typeof Component>(Component)

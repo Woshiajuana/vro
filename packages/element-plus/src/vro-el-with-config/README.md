@@ -2,7 +2,7 @@
 
 ### 介绍
 
-用于给局部内容或动态组件同时包裹 `ElConfigProvider` 和 `VroElConfigProvider`。传入 `is` 时会渲染对应动态组件，并将 `attrs`、插槽透传给内部组件；未传入 `is` 时直接渲染默认插槽。
+用于给局部内容或动态组件同时包裹 `ElConfigProvider` 和 `VroElConfigProvider`。传入 `is` 时会渲染对应动态组件，通过 `props` 传入该组件的属性，并透传 `attrs` 和插槽；未传入 `is` 时直接渲染默认插槽。
 
 ## 代码演示
 
@@ -25,7 +25,11 @@
 ### 动态组件
 
 ```html
-<vro-el-with-config :is="ElButton" :el-config-props="{ size: 'small' }" type="primary">
+<vro-el-with-config
+  :is="ElButton"
+  :props="{ type: 'primary' }"
+  :el-config-props="{ size: 'small' }"
+>
   动态按钮
 </vro-el-with-config>
 ```
