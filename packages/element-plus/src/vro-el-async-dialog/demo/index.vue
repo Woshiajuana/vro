@@ -15,8 +15,6 @@
   import { sleep } from '@daysnap/utils'
   import { defineComponent, h, markRaw, useTemplateRef } from 'vue'
 
-  import { showVroElAsyncDialog } from '..'
-
   const dialogRef = useTemplateRef('dialogRef')
 
   const reqDataInfo = async (data: { size: number }) => {

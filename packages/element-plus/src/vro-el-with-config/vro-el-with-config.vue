@@ -1,13 +1,8 @@
 <template>
-  <ElConfigProvider v-bind="withConfigProps.elConfigProps">
-    <VroElConfigProvider v-bind="withConfigProps.vroConfigProps">
+  <ElConfigProvider v-bind="elConfigProps">
+    <VroElConfigProvider v-bind="vroConfigProps">
       <!-- 1. 传入了 is，渲染动态组件 -->
-      <component
-        v-if="withConfigProps.is"
-        :is="withConfigProps.is"
-        v-bind="{ ...withConfigProps.props, ...attrs }"
-        ref="refComponent"
-      >
+      <component v-if="props.is" :is="is" v-bind="getComponentProps()" ref="refComponent">
         <!-- ✅ 核心：把所有外部传入的插槽，原封不动地透传给内部的动态组件 -->
         <template v-for="(_, name) in $slots" #[name]="slotProps">
           <slot :name="name" v-bind="slotProps ?? {}" />
@@ -29,18 +24,31 @@
 
   defineOptions({ name: 'VroElWithConfig', inheritAttrs: false })
 
-  const withConfigProps = defineProps(vroElWithConfigProps)
+  const props = defineProps(vroElWithConfigProps)
   const attrs = useAttrs()
 
   const refComponent = ref<any>()
 
-  // ✅ 保留原来的 Proxy 逻辑，完美暴露内部组件实例
+  const getComponentProps = () => ({
+    ...props.props,
+    ...attrs,
+  })
+
+  // showComponent 会把 VroElWithConfig 自身的 props 传给 show()，
+  // 这里改成透传目标组件真正需要的 props。
   defineExpose(
     new Proxy(
       {},
       {
         get(_target, prop) {
-          return refComponent.value?.[prop]
+          const instance = refComponent.value
+          if (!instance) {
+            return undefined
+          }
+          if (prop === 'show' && typeof instance.show === 'function') {
+            return () => instance.show(getComponentProps())
+          }
+          return instance[prop]
         },
         has(_target, prop) {
           return refComponent.value ? prop in refComponent.value : false
