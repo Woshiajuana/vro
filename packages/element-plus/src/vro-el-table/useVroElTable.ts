@@ -110,7 +110,7 @@ export function useVroElTable(
     total: 0,
   })
 
-  const { trigger, data, loading } = useAsyncTask(
+  const { trigger, data, loading, error } = useAsyncTask(
     async (params?: UseVroElTableAsyncTaskParams) => {
       if (isNumber(params)) {
         params = { currentPage: params }
@@ -147,6 +147,7 @@ export function useVroElTable(
     loading: loading.value,
     data: data.value,
     pagination,
+    error: error.value,
   }))
 
   return {
@@ -154,6 +155,7 @@ export function useVroElTable(
     query,
     schema,
     trigger,
+    error,
     data,
     loading,
     pagination,
