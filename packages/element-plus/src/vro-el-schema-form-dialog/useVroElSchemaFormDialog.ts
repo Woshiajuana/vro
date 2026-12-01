@@ -5,6 +5,7 @@ import type {
   VroElSchemaFormNormalizedSchema,
   VroElSchemaFormSchema,
 } from '../vro-el-schema-form/types'
+import { showVroElSchemaFormDialog } from './function-call'
 import type { VroElSchemaFormDialogProps } from './types'
 
 export interface UseVroElSchemaFormDialogOptions {
