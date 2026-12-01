@@ -2,6 +2,7 @@
 
 export * from './locale'
 export * from './utils'
+export * from './vro-el-async-dialog'
 export * from './vro-el-checkbox-group'
 export * from './vro-el-config-provider'
 export * from './vro-el-divider'

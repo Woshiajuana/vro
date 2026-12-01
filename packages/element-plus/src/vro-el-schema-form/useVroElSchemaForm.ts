@@ -4,16 +4,12 @@ import { useAsyncTask, type UseAsyncTaskOptions } from '@vrojs/use'
 import { onBeforeMount, reactive, type Ref, useTemplateRef } from 'vue'
 
 import type { VroElSchemaFormInstance } from '.'
-import type { VroElSchemaFormSchema, VroElSchemaFormSchemaFieldBase } from './types'
+import type { VroElSchemaFormNormalizedSchema, VroElSchemaFormSchema } from './types'
 
 export interface UseVroElSchemaFormOptions
   extends Omit<UseAsyncTaskOptions<any>, 'initialValue' | 'initialParams'> {
   source?: Record<string, any>
   instanceRef?: Ref<VroElSchemaFormInstance | undefined> | string
-}
-
-export type UseVroElSchemaFormSchema<TSchema extends VroElSchemaFormSchema> = {
-  [K in keyof TSchema]: VroElSchemaFormSchemaFieldBase
 }
 
 export function useVroElSchemaForm<
@@ -25,7 +21,7 @@ export function useVroElSchemaForm<
   options: UseVroElSchemaFormOptions = {},
 ) {
   const { instanceRef = 'schemaFormRef', source, ...rest } = options
-  const schema = reactive<UseVroElSchemaFormSchema<T>>(
+  const schema = reactive<VroElSchemaFormNormalizedSchema<T>>(
     (isFunction(rawSchema) ? rawSchema() : rawSchema) as any,
   )
 

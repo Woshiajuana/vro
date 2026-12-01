@@ -177,6 +177,10 @@ export type VroElSchemaFormSchemaField =
 
 export type VroElSchemaFormSchemaBase = Record<string, VroElSchemaFormSchemaFieldBase>
 export type VroElSchemaFormSchema = Record<string, VroElSchemaFormSchemaField>
+export type VroElSchemaFormNormalizedSchema<TSchema extends VroElSchemaFormSchema> = {
+  [K in keyof TSchema]: VroElSchemaFormSchemaFieldBase
+}
+
 export type VroElSchemaFormFormProps = Partial<Omit<FormProps, 'model' | 'rules'>>
 
 export interface VroElSchemaFormFieldEvent {

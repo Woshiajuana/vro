@@ -1,3 +1,4 @@
+import '../vro-el-async-dialog/style/deps'
 import '../vro-el-checkbox-group/style/deps'
 import '../vro-el-config-provider/style/deps'
 import '../vro-el-divider/style/deps'

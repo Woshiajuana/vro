@@ -1,10 +1,9 @@
 import { isFunction } from '@daysnap/utils'
 
-import type { VroElSchemaFormSchema } from './types'
-import type { UseVroElSchemaFormSchema } from './useVroElSchemaForm'
+import type { VroElSchemaFormNormalizedSchema, VroElSchemaFormSchema } from './types'
 
 export function defineVroElSchemaForm<T extends VroElSchemaFormSchema = VroElSchemaFormSchema>(
   schema: (() => T) | T,
-): UseVroElSchemaFormSchema<T> {
+): VroElSchemaFormNormalizedSchema<T> {
   return isFunction(schema) ? schema() : schema
 }
