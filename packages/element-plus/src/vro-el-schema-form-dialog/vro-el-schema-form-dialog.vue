@@ -54,7 +54,7 @@
   import { useAsyncTask, useVisible } from '@vrojs/use'
   import type { DialogInstance } from 'element-plus'
   import { ElButton, ElDialog } from 'element-plus'
-  import { computed, provide, ref, useTemplateRef } from 'vue'
+  import { computed, onUnmounted, provide, ref, useTemplateRef } from 'vue'
 
   import { useLocale } from '../locale'
   import {
@@ -141,6 +141,10 @@
   provide(vroElSchemaFormDialogInjectionKey, {
     confirm,
     hide,
+  })
+
+  onUnmounted(() => {
+    console.log('vro-el-form-dialog onBeforeUnmount')
   })
 
   defineExpose({

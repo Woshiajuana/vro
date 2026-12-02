@@ -8,6 +8,8 @@ export interface VroElAsyncDialogProps<Data = any, ComponentProps = any> {
 
   request?: () => Data | Promise<Data>
 
+  refresh?: () => void
+
   dialogProps?: DialogProps
 
   is?: Raw<object>
@@ -19,12 +21,6 @@ export interface VroElAsyncDialogProps<Data = any, ComponentProps = any> {
    * @default result
    */
   dataProp?: string
-
-  /**
-   * 请求属性
-   * @default request
-   */
-  requestProp?: string
 
   skeletonProps?: Partial<VroElSkeletonProps>
 }

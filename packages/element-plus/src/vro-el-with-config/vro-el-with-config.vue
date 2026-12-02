@@ -4,7 +4,7 @@
       <!-- 1. 传入了 is，渲染动态组件 -->
       <component v-if="props.is" :is="is" v-bind="getComponentProps()" ref="refComponent">
         <!-- ✅ 核心：把所有外部传入的插槽，原封不动地透传给内部的动态组件 -->
-        <template v-for="(_, name) in $slots" #[name]="slotProps">
+        <template v-for="(_, name) in slots" :key="name" #[name]="slotProps">
           <slot :name="name" v-bind="slotProps ?? {}" />
         </template>
       </component>
@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
   import { ElConfigProvider } from 'element-plus'
-  import { ref, useAttrs } from 'vue'
+  import { onUnmounted, ref, useAttrs } from 'vue'
 
   import { VroElConfigProvider } from '../vro-el-config-provider'
   import { vroElWithConfigProps } from './types'
@@ -26,6 +26,7 @@
 
   const props = defineProps(vroElWithConfigProps)
   const attrs = useAttrs()
+  const slots = defineSlots<Record<string, (props: any) => any>>()
 
   const refComponent = ref<any>()
 
@@ -56,4 +57,8 @@
       },
     ),
   )
+
+  onUnmounted(() => {
+    console.log('vro-el-with-config onBeforeUnmount')
+  })
 </script>
