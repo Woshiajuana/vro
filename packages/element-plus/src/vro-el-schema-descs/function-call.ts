@@ -1,7 +1,7 @@
+import type { DialogProps } from 'element-plus'
 import { markRaw } from 'vue'
 
-import type { TranslatePair } from '../locale'
-import { useVroElGlobalConfig } from '../vro-el-config-provider'
+import { showVroElAsyncDialog } from '../vro-el-async-dialog'
 import {
   showVroElSchemaFormDialog,
   type VroElSchemaFormDialogProps,
@@ -22,15 +22,6 @@ export type VroElSchemaDescsDialog<T = any> = (
   options?: VroElSchemaDescsDialogOptions,
 ) => Promise<any>
 
-const VroElSchemaDescsRaw = markRaw(VroElSchemaDescs)
-
-// 命令式调用可能不在组件上下文中，这里读取全局 locale
-const getCloseText = () => {
-  const { el } = useVroElGlobalConfig().value.locale
-  const text = (el.schemaDescs as TranslatePair | undefined)?.closeText
-  return typeof text === 'string' ? text : undefined
-}
-
 export function createVroElSchemaDescsDialog<T = any>(
   schema: VroElSchemaDescsSchema<T> | ((data: T) => VroElSchemaDescsSchema<T>),
   options: VroElSchemaDescsDialogOptions = {},
@@ -46,12 +37,11 @@ export function createVroElSchemaDescsDialog<T = any>(
     return showVroElSchemaFormDialog({
       // 详情场景默认只读，需要确认按钮时通过 dialogProps 打开
       showConfirmButton: false,
-      cancelButtonText: getCloseText(),
       ...dialogProps,
       // 内部 schema 放在最后，避免被 dialogProps 覆盖
       schema: {
         details: {
-          is: VroElSchemaDescsRaw,
+          is: markRaw(VroElSchemaDescs),
           props: {
             ...rest,
             data,
@@ -63,4 +53,36 @@ export function createVroElSchemaDescsDialog<T = any>(
       },
     })
   }
+}
+
+export interface ShowVroElSchemaDescsDialogOptions<Data = any>
+  extends Partial<Omit<VroElSchemaDescsProps, 'data'>> {
+  /**
+   * 数据
+   */
+  data?: Data
+
+  /**
+   * 请求
+   */
+  request?: () => Data | Promise<Data>
+
+  /**
+   * 弹窗。
+   */
+  dialogProps?: Partial<DialogProps>
+}
+
+export function showVroElSchemaDescsDialog(options: ShowVroElSchemaDescsDialogOptions) {
+  const { data, request, dialogProps, ...props } = options
+  return showVroElAsyncDialog({
+    is: markRaw(VroElSchemaDescs),
+    props,
+    dialogProps,
+    dataProp: 'data',
+    request: async () => {
+      if (data) return data
+      return request?.() ?? true
+    },
+  })
 }

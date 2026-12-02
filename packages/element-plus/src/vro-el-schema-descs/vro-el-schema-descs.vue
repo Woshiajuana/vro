@@ -26,19 +26,9 @@
     type VroElSchemaDescsSlots,
   } from './types'
 
-  defineOptions({ name: 'VroElSchemaDescs' })
+  defineOptions({ name: 'VroElSchemaDescs', inheritAttrs: false })
 
-  const props = defineProps({
-    ...vroElSchemaDescsProps,
-
-    /**
-     * 仅用于承接 VroElSchemaForm 的 v-model 绑定，避免透传到根节点。
-     */
-    modelValue: {
-      type: null,
-      default: undefined,
-    },
-  })
+  const props = defineProps(vroElSchemaDescsProps)
   defineSlots<VroElSchemaDescsSlots>()
 
   // 渲染 render 返回的 vnode

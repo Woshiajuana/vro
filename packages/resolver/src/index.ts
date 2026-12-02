@@ -60,7 +60,7 @@ function getAPIMap() {
         'createVroElSchemaFormDialog',
       ],
       VroElSchemaFormDrawer: ['showVroElSchemaFormDrawer', 'useVroElSchemaFormDrawer'],
-      VroElSchemaDescs: ['createVroElSchemaDescsDialog'],
+      VroElSchemaDescs: ['showVroElSchemaDescsDialog', 'createVroElSchemaDescsDialog'],
       VroElAsyncDialog: ['showVroElAsyncDialog'],
     },
     '@vrojs/vant': {
