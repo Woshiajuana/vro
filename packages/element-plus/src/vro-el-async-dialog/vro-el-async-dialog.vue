@@ -12,7 +12,7 @@
     <template v-if="dynamicProps && (data || !dynamicProps?.request)">
       <component v-if="dynamicProps.is" :is="dynamicProps.is" v-bind="componentProps" />
 
-      <slot :data="data" :hide="hide"></slot>
+      <slot :data="data" :hide="hide" :request="dynamicProps.request"></slot>
     </template>
 
     <vro-el-skeleton
@@ -41,15 +41,18 @@
   const visible = ref(false)
   const dynamicProps = ref<Partial<VroElAsyncDialogProps>>()
 
-  // ✅ 核心逻辑：计算最终要传给动态组件的 Props
   const componentProps = computed(() => {
     const res: Record<string, any> = {}
 
     if (dynamicProps.value) {
-      const { dataProp, props } = dynamicProps.value
+      const { dataProp = 'result', requestProp = 'request', props, request } = dynamicProps.value
+
       Object.assign(res, props)
       if (dataProp) {
         Object.assign(res, { [dataProp]: data.value })
+      }
+      if (requestProp) {
+        Object.assign(res, { [requestProp]: request })
       }
     }
 

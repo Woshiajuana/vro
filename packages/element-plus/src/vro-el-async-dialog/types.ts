@@ -14,7 +14,17 @@ export interface VroElAsyncDialogProps<Data = any, ComponentProps = any> {
 
   props?: ComponentProps
 
+  /**
+   * 数据属性
+   * @default result
+   */
   dataProp?: string
+
+  /**
+   * 请求属性
+   * @default request
+   */
+  requestProp?: string
 
   skeletonProps?: Partial<VroElSkeletonProps>
 }
