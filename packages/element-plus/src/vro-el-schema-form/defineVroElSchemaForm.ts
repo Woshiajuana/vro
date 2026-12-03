@@ -9,7 +9,7 @@ export function defineVroElSchemaForm<T extends VroElSchemaFormSchema = VroElSch
 ): VroElSchemaFormNormalizedSchema<T>
 export function defineVroElSchemaForm<T extends VroElSchemaFormSchema = VroElSchemaFormSchema>(
   createSchema: (() => T) | T,
-  source: Record<string, any>,
+  source: Record<string, any> | undefined,
 ): Promise<VroElSchemaFormNormalizedSchema<T>>
 export function defineVroElSchemaForm<T extends VroElSchemaFormSchema = VroElSchemaFormSchema>(
   createSchema: (() => T) | T,

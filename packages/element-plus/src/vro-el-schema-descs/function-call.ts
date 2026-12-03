@@ -58,6 +58,11 @@ export function createVroElSchemaDescsDialog<T = any>(
 export interface ShowVroElSchemaDescsDialogOptions<Data = any>
   extends Partial<Omit<VroElSchemaDescsProps, 'data'>> {
   /**
+   * 标题
+   */
+  title?: string
+
+  /**
    * 数据
    */
   data?: Data
@@ -74,9 +79,10 @@ export interface ShowVroElSchemaDescsDialogOptions<Data = any>
 }
 
 export function showVroElSchemaDescsDialog(options: ShowVroElSchemaDescsDialogOptions) {
-  const { data, request, dialogProps, ...props } = options
+  const { title, data, request, dialogProps, ...props } = options
   return showVroElAsyncDialog({
     is: markRaw(VroElSchemaDescs),
+    title,
     props,
     dialogProps,
     dataProp: 'data',
