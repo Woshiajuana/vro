@@ -25,23 +25,15 @@ export const vroInputProps = {
 
   /**
    * 最大值，仅当 type 为 decimal 时作为输入值上限使用。
-   *
-   * @default Number.MAX_SAFE_INTEGER
+   * 未设置时不限制上限。
    */
-  max: {
-    type: [String, Number],
-    default: Number.MAX_SAFE_INTEGER,
-  },
+  max: [String, Number],
 
   /**
    * 最小值，仅当 type 为 decimal 时作为输入值下限使用。
-   *
-   * @default Number.MIN_SAFE_INTEGER
+   * 未设置时不限制下限，且允许输入负数。
    */
-  min: {
-    type: [String, Number],
-    default: Number.MIN_SAFE_INTEGER,
-  },
+  min: [String, Number],
 
   /**
    * 输入值超出 min/max 后是否自动修正到边界值，仅当 type 为 decimal 时有效。

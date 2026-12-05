@@ -20,7 +20,7 @@
 
 ### 小数输入
 
-`type="decimal"` 会将输入限制为小数，并根据 `precision`、`min`、`max`、`auto-fix` 处理边界。
+`type="decimal"` 会将输入限制为小数，并根据 `precision`、`min`、`max`、`auto-fix` 处理边界。`min`、`max` 默认不设置，此时不限制数值范围，也不限制输入位数。
 
 ```html
 <vro-input v-model="value" type="decimal" :precision="2" :min="0" :max="9999" auto-fix />

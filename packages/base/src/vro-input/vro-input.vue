@@ -70,6 +70,10 @@
     emit('blur', event)
   }
 
+  const hasBoundary = (value: string | number | null | undefined) => {
+    return value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))
+  }
+
   const handleInput = (e: InputEvent) => {
     const target = e.target as HTMLInputElement
     if ((target as any)?.composing) {
@@ -82,19 +86,28 @@
     if (type === 'number') {
       value = parseNumberString(value)
     } else if (type === 'decimal') {
-      value = parseDecimalString(value, { precision: +precision, allowNegativeNumber: +min < 0 })
+      const minEnabled = hasBoundary(min)
+      const maxEnabled = hasBoundary(max)
+      value = parseDecimalString(value, {
+        precision: +precision,
+        allowNegativeNumber: !minEnabled || Number(min) < 0,
+      })
 
+      const minNumber = minEnabled ? Number(min) : undefined
+      const maxNumber = maxEnabled ? Number(max) : undefined
       const valueNumber = Number(value)
-      const minNumber = Number(min)
-      const maxNumber = Number(max)
       const canCompare = value !== '' && value !== '-' && Number.isFinite(valueNumber)
+      const outOfRange =
+        canCompare &&
+        ((minEnabled && minNumber !== undefined && valueNumber < minNumber) ||
+          (maxEnabled && maxNumber !== undefined && valueNumber > maxNumber))
 
-      if (canCompare && (valueNumber < minNumber || valueNumber > maxNumber)) {
+      if (outOfRange) {
         if (autoFix) {
-          if (valueNumber < minNumber) {
-            value = min.toString()
-          } else if (valueNumber > maxNumber) {
-            value = max.toString()
+          if (minEnabled && minNumber !== undefined && valueNumber < minNumber) {
+            value = String(min)
+          } else if (maxEnabled && maxNumber !== undefined && valueNumber > maxNumber) {
+            value = String(max)
           }
         } else {
           value = modelValue?.toString() ?? ''
