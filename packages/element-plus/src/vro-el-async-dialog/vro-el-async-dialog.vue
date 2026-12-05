@@ -14,17 +14,12 @@
         v-if="dynamicProps.is"
         :is="dynamicProps.is"
         v-bind="componentProps"
-        @request="dynamicProps.request"
+        @request="trigger"
         @refresh="dynamicProps.refresh"
         @hide="hide"
       />
 
-      <slot
-        :data="data"
-        :hide="hide"
-        :refresh="dynamicProps.refresh"
-        :request="dynamicProps.request"
-      />
+      <slot :data="data" :hide="hide" :refresh="dynamicProps.refresh" :request="trigger" />
     </template>
 
     <vro-el-skeleton
