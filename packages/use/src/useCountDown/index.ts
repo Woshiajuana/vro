@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 
 export interface UseCountDownOptions {
   /**
@@ -14,13 +14,19 @@ export interface UseCountDownOptions {
 
 export function useCountDown(start: number = 60, options: UseCountDownOptions = {}) {
   const countRef = ref(0)
-  let timer: any
+  let timer: ReturnType<typeof setTimeout> | null = null
+
+  const stop = () => {
+    if (timer) {
+      clearTimeout(timer)
+      timer = null
+    }
+  }
 
   const trigger = (st: number = start) => {
-    clearTimeout(timer)
+    stop()
 
-    let loop: any
-    ;(loop = (count: number) => {
+    const loop = (count: number) => {
       count = Math.max(count, 0)
 
       countRef.value = count
@@ -31,8 +37,13 @@ export function useCountDown(start: number = 60, options: UseCountDownOptions = 
         return
       }
       timer = setTimeout(loop, 1000, count - 1)
-    })(st)
+    }
+    loop(st)
   }
 
-  return [countRef, trigger] as const
+  onUnmounted(() => {
+    stop()
+  })
+
+  return [countRef, trigger, stop] as const
 }
