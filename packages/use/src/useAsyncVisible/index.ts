@@ -1,20 +1,11 @@
-import {
-  computed,
-  type ComputedRef,
-  type Ref,
-  ref,
-  type ShallowRef,
-  shallowRef,
-} from 'vue'
+import { computed, type ComputedRef, type Ref, ref, type ShallowRef, shallowRef } from 'vue'
 
 import { useAsyncTask, type UseAsyncTaskResult } from '../useAsyncTask'
 
 /** 取参数元组的第一个类型；无参 task 则为 undefined */
 type FirstArg<T extends readonly any[]> = T extends [infer P, ...any[]] ? P : undefined
 
-type UseAsyncVisibleTask<T extends (...args: any[]) => any> = () => Promise<
-  Awaited<ReturnType<T>>
->
+type UseAsyncVisibleTask<T extends (...args: any[]) => any> = () => Promise<Awaited<ReturnType<T>>>
 
 export type UseAsyncVisibleResult<T extends (...args: any[]) => any> = Omit<
   UseAsyncTaskResult<UseAsyncVisibleTask<T>, Awaited<ReturnType<T>> | undefined>,
@@ -22,6 +13,7 @@ export type UseAsyncVisibleResult<T extends (...args: any[]) => any> = Omit<
 > & {
   show: (...args: Parameters<T>) => Promise<void>
   hide: () => void
+  trigger: () => Promise<void>
   visible: Ref<boolean>
   payload: ShallowRef<Parameters<T>>
   param: ComputedRef<FirstArg<Parameters<T>>>
@@ -53,5 +45,5 @@ export function useAsyncVisible<T extends (...args: any[]) => any>(
     return trigger()
   }
 
-  return { ...rest, show, hide, visible, payload, param }
+  return { ...rest, trigger, show, hide, visible, payload, param }
 }
