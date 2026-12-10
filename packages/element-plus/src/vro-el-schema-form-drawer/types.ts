@@ -1,10 +1,11 @@
 import type { VroSlot } from '@vrojs/base'
-import type { ButtonProps, DrawerProps } from 'element-plus'
-import type { CSSProperties, ExtractPropTypes, PropType } from 'vue'
+import type { ButtonProps, DrawerInstance, DrawerProps } from 'element-plus'
+import type { CSSProperties, ExtractPropTypes, PropType, Ref } from 'vue'
 
 import {
   type VroElSchemaFormFieldEvent,
   type VroElSchemaFormFormProps,
+  type VroElSchemaFormInstance,
   vroElSchemaFormProps,
   type VroElSchemaFormSchema,
   type VroElSchemaFormSlotProps,
@@ -13,6 +14,17 @@ import {
 export interface VroElSchemaFormDrawerRequest {
   (data: any, schema: VroElSchemaFormSchema): Promise<any>
 }
+
+export interface VroElSchemaFormDrawerContext {
+  /** 内部 VroElSchemaForm 的组件实例 Ref */
+  schemaFormRef: Ref<VroElSchemaFormInstance | null>
+  /** Element Plus ElDrawer 的组件实例 Ref */
+  drawerRef: Ref<DrawerInstance | null>
+  /** 抽屉关闭事件 */
+  hide: (reason?: unknown) => Promise<void>
+}
+
+export type VroElSchemaFormDrawerAction = (ctx: VroElSchemaFormDrawerContext) => any
 
 export interface VroElSchemaFormDrawerEmits {
   'change-field': [payload: VroElSchemaFormFieldEvent]
@@ -63,6 +75,13 @@ export const vroElSchemaFormDrawerProps = {
   },
 
   /**
+   * 透传给 ElDrawer 的属性。
+   */
+  drawerProps: {
+    type: Object as PropType<DrawerProps>,
+  },
+
+  /**
    * 确认前的提交请求，返回值会作为 confirm 事件参数。
    */
   request: Function as PropType<VroElSchemaFormDrawerRequest>,
@@ -105,6 +124,11 @@ export const vroElSchemaFormDrawerProps = {
     type: Object as PropType<Partial<ButtonProps>>,
     default: () => ({}),
   },
+
+  /**
+   * 取消按钮自定义处理函数。
+   */
+  cancelHandler: Function as PropType<VroElSchemaFormDrawerAction>,
 
   /**
    * 确认按钮文本。

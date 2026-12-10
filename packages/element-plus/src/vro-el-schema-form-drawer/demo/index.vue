@@ -4,8 +4,12 @@
     <div class="demo-value">提交结果：{{ result }}</div>
   </demo-block>
 
-  <demo-block title="函数调用">
+  <demo-block title="函数调用 + drawerProps">
     <el-button @click="openFunctionDrawer">函数式打开</el-button>
+  </demo-block>
+
+  <demo-block title="自定义取消 cancelHandler">
+    <el-button @click="openWithCancel">打开并拦截取消</el-button>
   </demo-block>
 
   <demo-block title="自定义方向">
@@ -14,18 +18,20 @@
 </template>
 
 <script setup lang="ts">
-  import { ElMessage } from 'element-plus'
+  import { ElMessage, ElMessageBox } from 'element-plus'
   import { ref } from 'vue'
 
   import type { VroElSchemaFormSchema } from '../../vro-el-schema-form'
 
   const result = ref<Record<string, any>>({})
+  const drawerProps = { size: 'min(520px, 90vw)' }
 
   const [, openHookDrawer] = useVroElSchemaFormDrawer(createSchema, async (schema, instance) => {
     const data = await instance.show<Record<string, any>>({
       title: '编辑用户',
       schema,
       request: handleRequest,
+      drawerProps,
     })
 
     result.value = data
@@ -37,10 +43,24 @@
       title: '新建用户',
       schema: createSchema(),
       request: handleRequest,
+      drawerProps,
     })
 
     result.value = data
     ElMessage.success('提交成功')
+  }
+
+  const openWithCancel = () => {
+    void showVroElSchemaFormDrawer<Record<string, any>>({
+      title: '自定义取消',
+      schema: createSchema(),
+      request: handleRequest,
+      drawerProps,
+      cancelHandler: async ({ hide }) => {
+        await ElMessageBox.confirm('确定放弃编辑吗？', '提示', { type: 'warning' })
+        await hide('cancel')
+      },
+    })
   }
 
   const openBottomDrawer = async () => {

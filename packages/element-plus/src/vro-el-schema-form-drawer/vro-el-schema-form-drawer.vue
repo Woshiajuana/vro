@@ -3,15 +3,16 @@
     v-model="visible"
     ref="drawerRef"
     class="vro-el-schema-form-drawer"
-    :title="computedProps.title"
-    :direction="computedProps.direction"
-    :size="computedProps.size"
-    :with-header="computedProps.withHeader"
+    :title="resolvedProps.title"
+    :direction="resolvedProps.direction"
+    :size="resolvedProps.size"
+    :with-header="resolvedProps.withHeader"
     destroy-on-close
     append-to-body
     :close-on-click-modal="false"
-    :style="computedProps.style"
-    @close="hide()"
+    :style="resolvedProps.style"
+    v-bind="resolvedProps.drawerProps"
+    @close="hide('cancel:close')"
     @closed="emit('closed')"
     @opened="resetScrollTop"
   >
@@ -29,23 +30,23 @@
       <slot></slot>
     </vro-el-schema-form>
 
-    <template v-if="computedProps.showCancelButton || computedProps.showConfirmButton" #footer>
+    <template v-if="resolvedProps.showCancelButton || resolvedProps.showConfirmButton" #footer>
       <div class="vro-el-schema-form-drawer-footer">
         <el-button
-          v-if="computedProps.showCancelButton"
-          v-bind="computedProps.cancelButtonProps"
-          @click="hide('cancel')"
+          v-if="resolvedProps.showCancelButton"
+          v-bind="resolvedProps.cancelButtonProps"
+          @click="handleCancel"
         >
-          {{ computedProps.cancelButtonText || t('schemaFormDrawer.cancelText') }}
+          {{ resolvedProps.cancelButtonText || t('schemaFormDrawer.cancelText') }}
         </el-button>
         <el-button
-          v-if="computedProps.showConfirmButton"
+          v-if="resolvedProps.showConfirmButton"
           type="primary"
-          v-bind="computedProps.confirmButtonProps"
+          v-bind="resolvedProps.confirmButtonProps"
           :loading="loading"
           @click="handleSubmit"
         >
-          {{ computedProps.confirmButtonText || t('schemaFormDrawer.confirmText') }}
+          {{ resolvedProps.confirmButtonText || t('schemaFormDrawer.confirmText') }}
         </el-button>
       </div>
     </template>
@@ -54,10 +55,10 @@
 
 <script setup lang="ts">
   import { pick, typedKeys } from '@daysnap/utils'
-  import { useAsyncTask, useVisible } from '@vrojs/use'
+  import { useAsyncTask, useAsyncVisible } from '@vrojs/use'
   import type { DrawerInstance } from 'element-plus'
   import { ElButton, ElDrawer } from 'element-plus'
-  import { computed, provide, ref, useTemplateRef } from 'vue'
+  import { computed, provide, useTemplateRef } from 'vue'
 
   import { useLocale } from '../locale'
   import {
@@ -72,6 +73,7 @@
     VroElSchemaFormDrawerSlots,
   } from './types'
   import { vroElSchemaFormDrawerProps } from './types'
+  import { getVroElSchemaFormDrawerOptions } from './utils'
 
   defineOptions({ name: 'VroElSchemaFormDrawer' })
 
@@ -79,23 +81,24 @@
   const slots = defineSlots<VroElSchemaFormDrawerSlots>()
   const props = defineProps(vroElSchemaFormDrawerProps)
   const { t } = useLocale()
-  const dynamicProps = ref<Partial<VroElSchemaFormDrawerProps>>()
+
+  const { show, hide, confirm, visible, payload } = useAsyncVisible<
+    Partial<VroElSchemaFormDrawerProps>
+  >({
+    beforeHide: (reason) => emit('cancel', reason),
+    beforeConfirm: (data) => emit('confirm', data),
+  })
+
   const forwardedSlotNames = computed<string[]>(() => {
     return Object.keys(slots).filter((name) => name !== 'default')
   })
-  const computedProps = computed<VroElSchemaFormDrawerProps>(() => {
-    return Object.assign({}, props, dynamicProps.value)
-  })
-  const schemaFormProps = computed(() => {
-    return pick(computedProps.value, typedKeys(vroElSchemaFormProps))
+
+  const resolvedProps = computed<VroElSchemaFormDrawerProps>(() => {
+    return Object.assign({}, props, getVroElSchemaFormDrawerOptions(), payload.value)
   })
 
-  const { show, hide, confirm, visible } = useVisible<Partial<VroElSchemaFormDrawerProps>, any>({
-    showCallback: (options) => {
-      dynamicProps.value = options
-    },
-    hideCallback: (reason) => emit('cancel', reason),
-    confirmCallback: (data) => emit('confirm', data),
+  const schemaFormProps = computed(() => {
+    return pick(resolvedProps.value, typedKeys(vroElSchemaFormProps))
   })
 
   const drawerRef = useTemplateRef<DrawerInstance>('drawerRef')
@@ -107,13 +110,28 @@
   }
 
   const schemaFormRef = useTemplateRef<VroElSchemaFormInstance>('schemaFormRef')
+
+  const handleCancel = async () => {
+    if (resolvedProps.value.cancelHandler) {
+      await resolvedProps.value.cancelHandler({
+        schemaFormRef,
+        drawerRef,
+        hide,
+      })
+      return
+    }
+
+    drawerRef.value?.handleClose()
+  }
+
   const { loading, trigger: handleSubmit } = useAsyncTask(
     async () => {
       if (!schemaFormRef.value) {
         throw new Error('not found VroElSchemaForm')
       }
+
       await schemaFormRef.value.validate().catch(() => {
-        throw 'cancel'
+        throw 'cancel: validate failed'
       })
 
       let isBlock = false
@@ -128,7 +146,7 @@
       if (visible.value && !isBlock) {
         const data = await schemaFormRef.value.extractValues()
         const result =
-          (await computedProps.value.request?.(data, computedProps.value.schema)) ?? data
+          (await resolvedProps.value.request?.(data, resolvedProps.value.schema)) ?? data
 
         confirm(result)
       }
