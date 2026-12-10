@@ -1,10 +1,11 @@
 import type { VroSlot } from '@vrojs/base'
-import type { ButtonProps } from 'element-plus'
-import type { CSSProperties, ExtractPropTypes, PropType } from 'vue'
+import type { ButtonProps, DialogInstance, DialogProps } from 'element-plus'
+import type { CSSProperties, ExtractPropTypes, PropType, Ref } from 'vue'
 
 import {
   type VroElSchemaFormFieldEvent,
   type VroElSchemaFormFormProps,
+  type VroElSchemaFormInstance,
   vroElSchemaFormProps,
   type VroElSchemaFormSchema,
   type VroElSchemaFormSlotProps,
@@ -13,6 +14,17 @@ import {
 export interface VroElSchemaFormDialogRequest {
   (data: any, schema: VroElSchemaFormSchema): Promise<any>
 }
+
+export interface VroElSchemaFormDialogContext {
+  /** 内部 VroElSchemaForm 的组件实例 Ref */
+  schemaFormRef: Ref<VroElSchemaFormInstance | null>
+  /** Element Plus ElDialog 的组件实例 Ref */
+  dialogRef: Ref<DialogInstance | null>
+  /** 弹窗关闭事件 */
+  hide: (reason?: unknown) => Promise<void>
+}
+
+export type VroElSchemaFormDialogAction = (ctx: VroElSchemaFormDialogContext) => any
 
 export interface VroElSchemaFormDialogEmits {
   'change-field': [payload: VroElSchemaFormFieldEvent]
@@ -36,6 +48,13 @@ export const vroElSchemaFormDialogProps = {
   style: {
     type: Object as PropType<CSSProperties>,
     default: () => ({}),
+  },
+
+  /**
+   * 透传给 ElDialog 的属性。
+   */
+  dialogProps: {
+    type: Object as PropType<DialogProps>,
   },
 
   /**
@@ -81,6 +100,11 @@ export const vroElSchemaFormDialogProps = {
     type: Object as PropType<Partial<ButtonProps>>,
     default: () => ({}),
   },
+
+  /**
+   * 取消按钮自定义处理函数。
+   */
+  cancelHandler: Function as PropType<VroElSchemaFormDialogAction>,
 
   /**
    * 确认按钮文本。

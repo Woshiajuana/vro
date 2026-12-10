@@ -3,15 +3,17 @@
     v-model="visible"
     ref="dialogRef"
     class="vro-el-schema-form-dialog"
-    :title="computedProps.title"
+    :title="resolvedProps.title"
     destroy-on-close
     append-to-body
     :close-on-click-modal="false"
-    :style="computedProps.style"
-    @close="hide()"
+    :style="resolvedProps.style"
+    v-bind="resolvedProps.dialogProps"
+    @close="hide('cancel:close')"
     @closed="emit('closed')"
     @opened="resetScrollTop"
   >
+    <p>1</p>
     <vro-el-schema-form
       v-bind="schemaFormProps"
       ref="schemaFormRef"
@@ -26,23 +28,23 @@
       <slot></slot>
     </vro-el-schema-form>
 
-    <template v-if="computedProps.showCancelButton || computedProps.showConfirmButton" #footer>
+    <template v-if="resolvedProps.showCancelButton || resolvedProps.showConfirmButton" #footer>
       <div class="dialog-footer">
         <el-button
-          v-if="computedProps.showCancelButton"
-          v-bind="computedProps.cancelButtonProps"
-          @click="hide('cancel')"
+          v-if="resolvedProps.showCancelButton"
+          v-bind="resolvedProps.cancelButtonProps"
+          @click="handleCancel"
         >
-          {{ computedProps.cancelButtonText || t('schemaFormDialog.cancelText') }}
+          {{ resolvedProps.cancelButtonText || t('schemaFormDialog.cancelText') }}
         </el-button>
         <el-button
-          v-if="computedProps.showConfirmButton"
+          v-if="resolvedProps.showConfirmButton"
           type="primary"
-          v-bind="computedProps.confirmButtonProps"
+          v-bind="resolvedProps.confirmButtonProps"
           :loading="loading"
           @click="handleSubmit"
         >
-          {{ computedProps.confirmButtonText || t('schemaFormDialog.confirmText') }}
+          {{ resolvedProps.confirmButtonText || t('schemaFormDialog.confirmText') }}
         </el-button>
       </div>
     </template>
@@ -51,10 +53,10 @@
 
 <script setup lang="ts">
   import { pick, typedKeys } from '@daysnap/utils'
-  import { useAsyncTask, useVisible } from '@vrojs/use'
+  import { useAsyncTask, useAsyncVisible } from '@vrojs/use'
   import type { DialogInstance } from 'element-plus'
   import { ElButton, ElDialog } from 'element-plus'
-  import { computed, onUnmounted, provide, ref, useTemplateRef } from 'vue'
+  import { computed, onUnmounted, provide, useTemplateRef } from 'vue'
 
   import { useLocale } from '../locale'
   import {
@@ -77,23 +79,24 @@
   const slots = defineSlots<VroElSchemaFormDialogSlots>()
   const props = defineProps(vroElSchemaFormDialogProps)
   const { t } = useLocale()
-  const dynamicProps = ref<Partial<VroElSchemaFormDialogProps>>()
+
+  const { show, hide, confirm, visible, payload } = useAsyncVisible<
+    Partial<VroElSchemaFormDialogProps>
+  >({
+    beforeHide: (reason) => emit('cancel', reason),
+    beforeConfirm: (data) => emit('confirm', data),
+  })
+
   const forwardedSlotNames = computed<string[]>(() => {
     return Object.keys(slots).filter((name) => name !== 'default')
   })
-  const computedProps = computed<VroElSchemaFormDialogProps>(() => {
-    return Object.assign({}, props, getVroElSchemaFormDialogOptions(), dynamicProps.value)
-  })
-  const schemaFormProps = computed(() => {
-    return pick(computedProps.value, typedKeys(vroElSchemaFormProps))
+
+  const resolvedProps = computed<VroElSchemaFormDialogProps>(() => {
+    return Object.assign({}, props, getVroElSchemaFormDialogOptions(), payload.value)
   })
 
-  const { show, hide, confirm, visible } = useVisible<Partial<VroElSchemaFormDialogProps>, any>({
-    showCallback: (options) => {
-      dynamicProps.value = options
-    },
-    hideCallback: (reason) => emit('cancel', reason),
-    confirmCallback: (data) => emit('confirm', data),
+  const schemaFormProps = computed(() => {
+    return pick(resolvedProps.value, typedKeys(vroElSchemaFormProps))
   })
 
   const dialogRef = useTemplateRef<DialogInstance>('dialogRef')
@@ -105,16 +108,32 @@
   }
 
   const schemaFormRef = useTemplateRef<VroElSchemaFormInstance>('schemaFormRef')
+
+  const handleCancel = async () => {
+    if (resolvedProps.value.cancelHandler) {
+      await resolvedProps.value.cancelHandler({
+        schemaFormRef,
+        dialogRef,
+        hide,
+      })
+      return
+    }
+
+    dialogRef.value?.handleClose()
+  }
+
   const { loading, trigger: handleSubmit } = useAsyncTask(
     async () => {
       if (!schemaFormRef.value) {
         throw new Error('not found VroElSchemaForm')
       }
+
+      // 表单校验
       await schemaFormRef.value.validate().catch(() => {
-        throw 'cancel'
+        throw 'cancel: validate failed'
       })
 
-      // 执行方法
+      // 执行触发事件（允许内部拦截）
       let isBlock = false
       await schemaFormRef.value.trigger({
         confirm,
@@ -124,11 +143,12 @@
         },
       })
 
+      // 若未被拦截且弹窗仍处于打开状态
       if (visible.value && !isBlock) {
-        // 获取数据
         const data = await schemaFormRef.value.extractValues()
+        // 调用配置的请求并处理结果
         const result =
-          (await computedProps.value.request?.(data, computedProps.value.schema)) ?? data
+          (await resolvedProps.value.request?.(data, resolvedProps.value.schema)) ?? data
 
         confirm(result)
       }

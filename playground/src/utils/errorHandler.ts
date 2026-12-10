@@ -1,3 +1,3 @@
 export const errorHandler = (error: unknown) => {
-  console.error(error)
+  console.log(error)
 }

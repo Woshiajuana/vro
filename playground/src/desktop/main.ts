@@ -5,6 +5,8 @@ import { router } from './router'
 
 const app = createApp(App)
 
+;(window as any).app = app
+
 app.use(router)
 
 app.mount('#app')
