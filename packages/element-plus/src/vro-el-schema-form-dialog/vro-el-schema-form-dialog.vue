@@ -13,7 +13,6 @@
     @closed="emit('closed')"
     @opened="resetScrollTop"
   >
-    <p>1</p>
     <vro-el-schema-form
       v-bind="schemaFormProps"
       ref="schemaFormRef"
