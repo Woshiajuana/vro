@@ -1,11 +1,11 @@
 <template>
   <demo-block title="基础用法">
-    <div>UseAsyncVisible</div>
+    <div>UseTaskVisible</div>
   </demo-block>
 </template>
 
 <script setup lang="ts">
-  import { useAsyncVisible } from '@vrojs/use'
+  import { useTaskVisible } from '@vrojs/use'
 
-  useAsyncVisible()
+  useTaskVisible()
 </script>

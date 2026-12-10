@@ -1,4 +1,4 @@
-# useAsyncVisible
+# useTaskVisible
 
 ### 介绍
 
@@ -29,9 +29,9 @@
 </template>
 
 <script setup lang="ts">
-  import { useAsyncVisible } from '@vrojs/use'
+  import { useTaskVisible } from '@vrojs/use'
 
-  const { visible, data, error, loading, show, hide } = useAsyncVisible(async (id: number) => {
+  const { visible, data, error, loading, show, hide } = useTaskVisible(async (id: number) => {
     const res = await fetch(`/api/user/${id}`)
     return res.json()
   })
@@ -45,7 +45,7 @@
 `show()` 的参数会原样传给 `task`，整组参数保存在 `payload` 中。
 
 ```ts
-const { show, payload, data } = useAsyncVisible(
+const { show, payload, data } = useTaskVisible(
   async (id: number, keyword = '', page = 1) => {
     return fetchList({ id, keyword, page })
   },
@@ -60,7 +60,7 @@ show(1, 'vro', 2)
 `hide()` 只负责把 `visible` 置为 `false`，不会中断正在执行的任务，也不会重置 `data`、`error` 或 `payload`。
 
 ```ts
-const { visible, hide, show } = useAsyncVisible(fetchDetail)
+const { visible, hide, show } = useTaskVisible(fetchDetail)
 
 show(id)
 hide()
@@ -90,5 +90,5 @@ hide()
 
 - `show()` 会先设置 `visible` 和 `payload`，再触发任务。
 - 重复调用 `show()` 会使用最新一次的参数执行任务；并发场景需要业务侧自行处理竞态。
-- `useAsyncVisible` 没有暴露 `useAsyncTask` 的 `trigger`，请统一使用 `show(...args)`。
+- `useTaskVisible` 没有暴露 `useAsyncTask` 的 `trigger`，请统一使用 `show(...args)`。
 - 当前不接收 `useAsyncTaskOptions`。如需 `immediate`、`activated`、`throwError`、`onError` 等配置，请直接使用 `useAsyncTask`。
