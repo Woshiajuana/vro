@@ -1,6 +1,6 @@
 {
   "name": "@vrojs/use",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "type": "module",
   "description": "vrojs composables",
   "main": "src/index.ts",
