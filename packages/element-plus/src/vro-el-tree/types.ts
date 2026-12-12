@@ -1,4 +1,5 @@
 import type { VroSlot } from '@vrojs/base'
+import { treeProps } from 'element-plus'
 import type { ExtractPropTypes, PropType } from 'vue'
 
 export type VroElTreeKey = string | number
@@ -52,6 +53,7 @@ export interface VroElTreeRef {
 }
 
 export const vroElTreeProps = {
+  ...treeProps,
   /**
    * 选中的节点 id 列表，包含半选和全选节点。
    */

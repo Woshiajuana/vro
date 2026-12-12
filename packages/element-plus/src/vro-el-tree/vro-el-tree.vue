@@ -1,10 +1,9 @@
 <template>
   <el-tree
     :ref="setTreeRef"
-    v-bind="$attrs"
     class="vro-el-tree"
+    v-bind="elTreeProps"
     :data="treeData"
-    :node-key="nodeKey"
     :default-checked-keys="checkedKeys"
     @check="handleCheck"
   >
@@ -19,8 +18,8 @@
 </template>
 
 <script setup lang="ts">
-  import { isUndefined } from '@daysnap/utils'
-  import { ElTree } from 'element-plus'
+  import { isUndefined, pick, typedKeys } from '@daysnap/utils'
+  import { ElTree, treeProps } from 'element-plus'
   import { computed, nextTick, shallowRef, watch } from 'vue'
 
   import {
@@ -39,6 +38,10 @@
   const emit = defineEmits<VroElTreeEmits>()
   defineSlots<VroElTreeSlots>()
   const props = defineProps(vroElTreeProps)
+  const elTreeProps = computed(() => {
+    return pick(props, typedKeys(treeProps))
+  })
+
   const treeRef = shallowRef<VroElTreeRef | null>(null)
 
   // 用函数 ref 代替 ref="treeRef"：字符串 ref 会让 ElTree 的完整实例类型进入类型声明产物
