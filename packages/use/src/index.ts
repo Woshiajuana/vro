@@ -2,6 +2,7 @@
 
 export * from './debounceRef'
 export * from './types'
+export * from './useActionQuery'
 export * from './useAsyncTask'
 export * from './useAsyncVisible'
 export * from './useBodyScrollLock'

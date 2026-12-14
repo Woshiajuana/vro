@@ -1,5 +1,8 @@
+import { isUndefined } from '@daysnap/utils'
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
+import { useQuery } from '../useQuery'
 
 /**
  * 获取路由参数，并将指定的参数作为一次性参数（在页面挂载后从 URL 清除）。
@@ -16,27 +19,19 @@ export function useConsumeQuery<T extends Record<string, any> = Record<string, s
   const route = useRoute()
   const router = useRouter()
 
-  // ✅ 1. 提取 URL 上的所有参数，并转换为指定的 T 类型
-  const result = {} as T
-  Object.keys(route.query).forEach((key) => {
-    const value = route.query[key]
-    // Vue Router 的 query 可能是数组，这里统一取第一个值
-    result[key as keyof T] = (Array.isArray(value) ? value[0] : value) as T[keyof T]
-  })
+  const query = useQuery<T>()
 
-  // ✅ 2. 在组件挂载后，仅从 URL 中抹去传入 keys 数组的参数
   onMounted(() => {
     const currentQuery = { ...route.query }
     let hasChange = false
 
     keys.forEach((key) => {
-      if (currentQuery[key as string] !== undefined) {
+      if (!isUndefined(currentQuery[key as string])) {
         delete currentQuery[key as string]
         hasChange = true
       }
     })
 
-    // 只有当确实存在需要清理的参数时，才执行 replace
     if (hasChange) {
       router.replace({
         path: route.path,
@@ -46,5 +41,5 @@ export function useConsumeQuery<T extends Record<string, any> = Record<string, s
     }
   })
 
-  return result
+  return query
 }
