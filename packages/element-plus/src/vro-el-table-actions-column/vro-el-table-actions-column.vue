@@ -1,5 +1,5 @@
 <template>
-  <el-table-column v-bind="tableColumnProps" class="vro-el-table-actions-column">
+  <el-table-column v-if="hasActions" v-bind="tableColumnProps" class="vro-el-table-actions-column">
     <template #default="scope">
       <slot v-bind="scope">
         <el-button
@@ -9,9 +9,7 @@
           :loading="getActionLoading(item, scope.$index, index)"
           @click.stop="handleAction(item, scope.row, scope.$index, index)"
         >
-          <slot name="action" v-bind="{ ...scope, action: item }">
-            {{ item.label }}
-          </slot>
+          {{ item.label }}
         </el-button>
 
         <el-dropdown
@@ -36,9 +34,7 @@
                 "
                 @click.stop="handleAction(item, scope.row, scope.$index, index)"
               >
-                <slot name="more-action" v-bind="{ ...scope, action: item }">
-                  {{ item.label }}
-                </slot>
+                {{ item.label }}
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -65,7 +61,7 @@
   defineOptions({ name: 'VroElTableActionsColumn' })
 
   const props = defineProps(vroElTableActionsColumnProps)
-  defineSlots<VroElTableActionsColumnSlots>()
+  const slots = defineSlots<VroElTableActionsColumnSlots>()
 
   const { t } = useLocale()
 
@@ -81,12 +77,24 @@
   const moreActionText = computed(() => props.moreText ?? t('tableActionsColumn.moreText'))
   const loadingActionMap = reactive(new Map<string | number, boolean>())
 
+  const hasActions = computed(() => {
+    const { actions, moreActions } = props
+
+    if (slots.default) {
+      return true
+    }
+    if (isFunction(actions) || isFunction(moreActions)) {
+      return true
+    }
+    return actions.find(Boolean) || moreActions.find(Boolean)
+  })
+
   const getVisibleActions = (actions: VroElTableActionsColumnActions, row: any, index: number) => {
-    const actionList = typeof actions === 'function' ? actions(row, index) : actions
+    const actionList = isFunction(actions) ? actions(row, index) : actions
 
     // 数组元素可能是工厂函数，先统一展开成操作项
     return actionList
-      .map((action) => (typeof action === 'function' ? action(row, index) : action))
+      .map((action) => (isFunction(action) ? action(row, index) : action))
       .filter((action) => {
         if (!action) {
           return false

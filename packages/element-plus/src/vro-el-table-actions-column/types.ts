@@ -117,14 +117,4 @@ export interface VroElTableActionsColumnSlots<T extends Record<string, any> = an
    * 自定义整列内容。
    */
   default?: (props: VroElTableColumnScope<T>) => any
-
-  /**
-   * 自定义直接展示的操作项内容。
-   */
-  action?: (props: VroElTableActionsColumnActionScope<T>) => any
-
-  /**
-   * 自定义更多操作项内容。
-   */
-  'more-action'?: (props: VroElTableActionsColumnActionScope<T>) => any
 }
