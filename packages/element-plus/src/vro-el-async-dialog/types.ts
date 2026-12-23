@@ -10,17 +10,11 @@ export interface VroElAsyncDialogProps<Data = any, ComponentProps = any> {
 
   refresh?: () => void
 
-  dialogProps?: DialogProps
-
   is?: Raw<object>
 
   props?: ComponentProps
 
-  /**
-   * 数据属性
-   * @default result
-   */
-  dataProp?: string
+  dialogProps?: DialogProps
 
   skeletonProps?: Partial<VroElSkeletonProps>
 }

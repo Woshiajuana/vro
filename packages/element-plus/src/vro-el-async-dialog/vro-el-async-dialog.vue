@@ -7,19 +7,19 @@
     append-to-body
     :close-on-click-modal="false"
     v-bind="dynamicProps?.dialogProps"
-    @closed="handleClosed"
+    @closed="$emit('closed')"
   >
-    <template v-if="dynamicProps && (data || !dynamicProps?.request)">
+    <template v-if="dynamicProps && data">
       <component
         v-if="dynamicProps.is"
         :is="dynamicProps.is"
-        v-bind="componentProps"
+        v-bind="data"
         @request="trigger"
         @refresh="dynamicProps.refresh"
         @hide="hide"
       />
 
-      <slot :data="data" :hide="hide" :refresh="dynamicProps.refresh" :request="trigger" />
+      <slot v-bind="data" :hide="hide" :refresh="dynamicProps.refresh" :request="trigger" />
     </template>
 
     <vro-el-skeleton
@@ -34,54 +34,27 @@
 </template>
 
 <script setup lang="ts">
-  import { useAsyncTask } from '@vrojs/use'
+  import { useTaskVisible } from '@vrojs/use'
   import { ElDialog } from 'element-plus'
-  import { computed, onUnmounted, ref } from 'vue'
+  import { onUnmounted, ref } from 'vue'
 
   import { VroElSkeleton } from '../vro-el-skeleton'
   import { type VroElAsyncDialogProps } from './types'
 
   defineOptions({ name: 'VroElAsyncDialog', inheritAttrs: false })
 
-  const emit = defineEmits<{ (e: 'closed'): void }>()
+  defineEmits<{ (e: 'closed'): void }>()
 
-  const visible = ref(false)
   const dynamicProps = ref<Partial<VroElAsyncDialogProps>>()
 
-  const componentProps = computed(() => {
-    const res: Record<string, any> = {}
-
-    if (dynamicProps.value) {
-      const { dataProp = 'result', props } = dynamicProps.value
-
-      Object.assign(res, props)
-      if (dataProp) {
-        Object.assign(res, { [dataProp]: data.value })
-      }
-    }
-
-    return res
-  })
-
-  const { loading, error, data, trigger } = useAsyncTask(async () => {
-    const { request } = dynamicProps.value!
-    return await request?.()
-  })
-
-  const show = async (options: VroElAsyncDialogProps) => {
-    dynamicProps.value = options
-    data.value = undefined
-    trigger()
-    visible.value = true
-  }
-
-  const hide = () => (visible.value = false)
-
-  const handleClosed = () => {
-    data.value = undefined
-    dynamicProps.value = undefined
-    emit('closed')
-  }
+  const { visible, loading, error, data, trigger, show, hide } = useTaskVisible(
+    async (options: VroElAsyncDialogProps) => {
+      dynamicProps.value = options
+      const { request, props = {} } = options
+      const res = await request?.()
+      return Object.assign({}, props, res)
+    },
+  )
 
   onUnmounted(() => {
     console.log('vro-el-async-dialog onBeforeUnmount')

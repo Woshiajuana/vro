@@ -85,10 +85,12 @@ export function showVroElSchemaDescsDialog(options: ShowVroElSchemaDescsDialogOp
     title,
     props,
     dialogProps,
-    dataProp: 'data',
     request: async () => {
-      if (data) return data
-      return request?.() ?? true
+      const props = { data }
+      if (!props.data) {
+        props.data = await request?.()
+      }
+      return props
     },
   })
 }

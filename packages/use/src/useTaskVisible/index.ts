@@ -21,7 +21,6 @@ export function useTaskVisible<T extends (...args: any[]) => any>(
   type Args = Parameters<T>
 
   const visible = ref(false)
-  // 完整参数元组
   const payload: ShallowRef<Args> = shallowRef([] as unknown as Args)
 
   const { trigger, ...rest } = useAsyncTask(

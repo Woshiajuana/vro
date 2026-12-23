@@ -4,8 +4,8 @@
     <button @click="handleFunctionCall()">函数式打开</button>
 
     <vro-el-async-dialog ref="dialogRef">
-      <template #default="{ data }">
-        <p>数据 => {{ data }}</p>
+      <template #default="{ size }">
+        <p>size => {{ size }}</p>
       </template>
     </vro-el-async-dialog>
   </demo-block>
@@ -25,10 +25,11 @@
   const DataView = markRaw(
     defineComponent({
       props: {
-        data: Object,
+        label: String,
+        size: Number,
       },
       setup(props) {
-        return () => h('p', `数据 => ${JSON.stringify(props.data)}`)
+        return () => h('p', `${props.label} => ${props.size}`)
       },
     }),
   )
@@ -43,9 +44,9 @@
   const handleFunctionCall = () => {
     showVroElAsyncDialog({
       title: '函数式弹窗',
+      props: { label: 'size' },
       request: () => reqDataInfo({ size: 20 }),
       is: DataView,
-      dataProp: 'data',
     })
   }
 </script>
