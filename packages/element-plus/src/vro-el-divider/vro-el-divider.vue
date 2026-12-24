@@ -4,7 +4,7 @@
     :class="[
       `is-${props.direction}`,
       `is-${props.contentPosition}`,
-      { 'is-empty': !props.content && !$slots.default },
+      { 'is-empty': !props.content && !$slots.default, 'is-none-border': !border },
     ]"
     :style="{ '--vro-el-divider-border-style': props.borderStyle }"
   >

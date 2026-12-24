@@ -1,4 +1,4 @@
-import type { Arrayable, ExtractComponentProps, VroSlot } from '@vrojs/base'
+import type { Arrayable, ExtractComponentProps, VroSlot, WithCommonAttrs } from '@vrojs/base'
 import {
   type CascaderComponentProps,
   type CheckboxGroupProps,
@@ -101,12 +101,12 @@ export interface VroElSchemaFormSchemaFieldBase<TProps = Record<string, any>> {
   /**
    * 当前字段栅格配置，会与组件级 colProps 合并。
    */
-  colProps?: Partial<ColProps>
+  colProps?: WithCommonAttrs<ColProps>
 
   /**
    * 当前字段表单项配置，会与组件级 formItemProps 合并。
    */
-  formItemProps?: Partial<FormItemProps>
+  formItemProps?: WithCommonAttrs<FormItemProps>
 
   /**
    * 转发给 ElFormItem 的插槽映射，key 为外部插槽名，value 为 ElFormItem 插槽名。
@@ -181,7 +181,7 @@ export type VroElSchemaFormNormalizedSchema<TSchema extends VroElSchemaFormSchem
   [K in keyof TSchema]: VroElSchemaFormSchemaFieldBase
 }
 
-export type VroElSchemaFormFormProps = Partial<Omit<FormProps, 'model' | 'rules'>>
+export type VroElSchemaFormFormProps = WithCommonAttrs<Omit<FormProps, 'model' | 'rules'>>
 
 export interface VroElSchemaFormFieldEvent {
   key: string
@@ -211,7 +211,7 @@ export const vroElSchemaFormProps = {
    * 透传给 ElRow 的属性。
    */
   rowProps: {
-    type: Object as PropType<Partial<RowProps>>,
+    type: Object as PropType<WithCommonAttrs<RowProps>>,
     default: () => ({}),
   },
 
@@ -219,7 +219,7 @@ export const vroElSchemaFormProps = {
    * 透传给 ElCol 的默认属性，字段级 colProps 优先级更高。
    */
   colProps: {
-    type: Object as PropType<Partial<ColProps>>,
+    type: Object as PropType<WithCommonAttrs<ColProps>>,
     default: () => ({}),
   },
 
@@ -227,7 +227,7 @@ export const vroElSchemaFormProps = {
    * 透传给 ElFormItem 的默认属性，字段级 formItemProps 优先级更高。
    */
   formItemProps: {
-    type: Object as PropType<Partial<FormItemProps>>,
+    type: Object as PropType<WithCommonAttrs<FormItemProps>>,
     default: () => ({}),
   },
 

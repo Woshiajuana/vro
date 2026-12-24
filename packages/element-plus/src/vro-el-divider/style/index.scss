@@ -34,6 +34,13 @@
     display: none;
   }
 
+  &.is-none-border {
+    &.is-horizontal::before,
+    &.is-horizontal::after {
+      display: none;
+    }
+  }
+
   &.is-vertical {
     display: inline-flex;
     flex-direction: column;

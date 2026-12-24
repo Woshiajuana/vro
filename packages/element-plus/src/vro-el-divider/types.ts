@@ -38,6 +38,11 @@ export const vroElDividerProps = {
     type: String,
     default: '',
   },
+
+  border: {
+    type: Boolean,
+    default: true,
+  },
 }
 
 export type VroElDividerProps = ExtractPropTypes<typeof vroElDividerProps>
