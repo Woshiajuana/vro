@@ -70,13 +70,8 @@ export interface UseVroElTableReturn<
  * 只负责筛选、分页、请求和 loading 状态，不接管列配置；
  * 列配置请用 `defineVroElTableColumns<Row>()` 单独定义后传给表格组件。
  */
-// 重载 1：请求函数
-export function useVroElTable<Row extends Record<string, any>>(
-  request: VroElTableRequest<Row>,
-  options?: UseVroElTableOptions<Row>,
-): UseVroElTableReturn<Row, never>
 
-// 重载 2：筛选表单 + 请求函数
+// 重载 1：筛选表单 + 请求函数
 export function useVroElTable<
   Row extends Record<string, any>,
   R extends VroElSchemaFormSchema = VroElSchemaFormSchema,
@@ -85,6 +80,12 @@ export function useVroElTable<
   request: VroElTableRequest<Row>,
   options?: UseVroElTableOptions<Row>,
 ): UseVroElTableReturn<Row, R>
+
+// 重载 2：请求函数
+export function useVroElTable<Row extends Record<string, any>>(
+  request: VroElTableRequest<Row>,
+  options?: UseVroElTableOptions<Row>,
+): UseVroElTableReturn<Row, never>
 
 // 实现签名
 export function useVroElTable(
