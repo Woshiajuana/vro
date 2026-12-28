@@ -12,12 +12,15 @@ export interface UseVroElSchemaFormOptions
   instanceRef?: Ref<VroElSchemaFormInstance | undefined> | string
 }
 
+type FormResult<D, R> = [R] extends [void] ? D : R
+
 export function useVroElSchemaForm<
   D extends Record<string, any> = any,
   T extends VroElSchemaFormSchema = VroElSchemaFormSchema,
+  R = any,
 >(
   rawSchema: (() => T) | T,
-  task?: (data: D) => Promise<void>,
+  task?: (data: D) => Promise<R>,
   options: UseVroElSchemaFormOptions = {},
 ) {
   const { instanceRef = 'schemaFormRef', source, ...rest } = options
@@ -39,8 +42,9 @@ export function useVroElSchemaForm<
       throw ''
     }
     const data = (await schemaFormRef.value.extractValues()) as D
-    await task?.(data)
-    return data
+    // ✅ 没有 task 时返回表单数据；有 task 时由 task 决定最终返回值
+    const result = await task?.(data)
+    return (result === undefined ? data : result) as FormResult<D, R>
   }, rest)
 
   onBeforeMount(async () => {
