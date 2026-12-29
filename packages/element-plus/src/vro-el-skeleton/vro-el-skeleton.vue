@@ -4,7 +4,7 @@
       <slot name="loading">
         <div class="vro-el-skeleton-state vro-el-skeleton-loading">
           <vro-loading type="circular" size="24" v-bind="loadingProps" />
-          <p class="vro-el-skeleton-description">
+          <p v-if="showLoadingDescription" class="vro-el-skeleton-description">
             {{ loadingDescription ?? t('skeleton.loadingDescription') }}
           </p>
         </div>

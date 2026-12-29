@@ -26,6 +26,14 @@ export const vroElSkeletonProps = {
   loadingProps: Object as PropType<Partial<VroLoadingProps>>,
 
   /**
+   * 是否显示loading文案
+   */
+  showLoadingDescription: {
+    type: Boolean,
+    default: true,
+  },
+
+  /**
    * 加载状态描述文案，未传时使用 locale 中的 skeleton.loadingDescription。
    */
   loadingDescription: String,
