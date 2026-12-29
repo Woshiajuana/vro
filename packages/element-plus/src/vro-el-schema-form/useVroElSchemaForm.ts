@@ -34,6 +34,7 @@ export function useVroElSchemaForm<
 
   const { loading, trigger, error, data } = useAsyncTask(async () => {
     if (!schemaFormRef.value) {
+      console.warn('[useVroElSchemaForm] schemaFormRef is not mounted')
       return
     }
     try {
