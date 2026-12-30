@@ -6,6 +6,7 @@ import {
   type DatePickerProps,
   type DividerProps,
   type ElTreeSelect,
+  type FormInstance,
   type FormItemProps,
   type FormItemRule,
   type FormProps,
@@ -149,7 +150,12 @@ export interface VroElSchemaFormSchemaFieldBase<TProps = Record<string, any>> {
   /**
    * 字段 change 事件回调。
    */
-  onChange?: (value: any, field: VroElSchemaFormSchemaField, metadata: VroElSchemaFormSchema) => any
+  onChange?: (
+    value: any,
+    field: VroElSchemaFormSchemaField,
+    metadata: VroElSchemaFormSchema,
+    instance: FormInstance | null,
+  ) => any
 
   /**
    * 字段 input 事件回调。

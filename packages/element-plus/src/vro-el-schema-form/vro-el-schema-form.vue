@@ -163,7 +163,7 @@
   // 事件
   const handleChange = async (key: string, value: any) => {
     emit('change-field', { key, value })
-    await props.schema[key]?.onChange?.(value, props.schema[key], props.schema)
+    await props.schema[key]?.onChange?.(value, props.schema[key], props.schema, formRef.value)
   }
   const handleInput = async (key: string, value: any) => {
     emit('input-field', { key, value })
